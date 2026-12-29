@@ -68,6 +68,12 @@ class TestMkpkg(TestCase):
         )
         self.assertTrue(version.startswith(b"foo"))
 
+    def test_it_uses_the_last_path_component_as_the_package_name(self):
+        root = self.mkpkg("projects/python-foo", "--closed")
+        project = root / "projects" / "python-foo"
+        self.assertTrue((project / "foo" / "__init__.py").is_file())
+        self.assertTrue((project / ".git").is_dir())
+
     def test_it_initializes_a_vcs_by_default(self):
         root = self.mkpkg("foo")
         self.assertTrue((root / "foo" / ".git").is_dir())
