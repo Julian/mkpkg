@@ -196,6 +196,8 @@ def main(
     """
     Oh how exciting! Create a new Python package.
     """
+    root = Path(name)
+    name = root.name
     if name.startswith("python-"):
         package_name = name[len("python-") :]
     elif name.endswith(".py"):
@@ -353,12 +355,11 @@ def main(
             ".github/SECURITY.md.j2",
         ).render()
 
-    root = Path(name)
     if bare:
         targets = core_source_paths
     else:
         targets = files | core_source_paths
-        root.mkdir()
+        root.mkdir(parents=True)
 
     for path, content in targets.items():
         path = root / path
@@ -366,7 +367,7 @@ def main(
         path.write_text(dedented(content))
 
     if init_vcs and not bare:
-        subprocess.check_call(["git", "init", "--quiet", name])
+        subprocess.check_call(["git", "init", "--quiet", root])
 
         git_dir = root / ".git"
         subprocess.check_call(
@@ -375,7 +376,7 @@ def main(
                 "--git-dir",
                 git_dir,
                 "--work-tree",
-                name,
+                root,
                 "add",
                 "COPYING",
             ],
